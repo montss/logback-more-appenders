@@ -16,7 +16,8 @@ Each phase is one release. Phases are in the order they should ship, not the ord
 - **Release lines.**
   - `2.x` (and `1.x` before it): Java 8, Logback 1.2, SLF4J 1.7. Targets Spring Boot 2.7, 3.0 and 3.1. `2.0.0`
     only removed the deprecated appenders; the runtime baseline is the same as `1.x`.
-  - `3.x`: Java 11+ (17 for Spring Boot 3), Logback 1.4/1.5, SLF4J 2. Targets Spring Boot 3.x / 4.x.
+  - `3.x`: Java 17+, Logback 1.4/1.5, SLF4J 2. Targets Spring Boot 3.x / 4.x. Java 11 is skipped: Spring Boot 3
+    needs Java 17 anyway.
     The groundwork is on the `logback-1.4` branch.
 - **Semantic versioning.** Deprecations are minor bumps. Removals and runtime baseline changes are major bumps.
 - **Tests before refactors.** The coverage gate (added in Phase 2, raised in Phase 3) comes before the large dependency jumps and removals so they
@@ -233,11 +234,12 @@ as `2.0.0`. The runtime baseline (Java 8, Logback 1.2) does not change.
 - [x] Code clean-ups with no change in behaviour: diamond operator, `isEmpty()`, `final` fields, a lambda instead of an
       anonymous `Runnable`.
 - [x] Release notes `.github/release-notes/v2.0.0.md` and version `2.0.0`.
-- [ ] Tag `v2.0.0` on `main` and check the release on Maven Central and GitHub.
+- [x] Tag `v2.0.0` on `main` and check the release on Maven Central and GitHub. Released 2026-12-07.
 
 ## Phase 6: `3.0.0`, breaking: modern baseline
 
-- [ ] Merge the `logback-1.4` branch work: Java 11+, Logback 1.4 (and verify 1.5), SLF4J 2.
+- [ ] Merge the `logback-1.4` branch work: Java 17+, Logback 1.4 (and verify 1.5), SLF4J 2. The branch targets Java 11
+      today; raise it to 17. Java 11 is skipped.
 - [x] ~~Remove the AWS SDK v1 appenders and the deprecated `fluent-logger` appenders.~~ Done in Phase 5 (`2.0.0`).
 - [ ] Compatibility matrix: `3.x` → Spring Boot 3.x / 4.x; `2.x` → Spring Boot 2.7, 3.0 and 3.1.
 - [ ] Decide how long the `2.x` line gets maintenance (security and dependency bumps only), and document it.
