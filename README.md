@@ -10,6 +10,10 @@ published as `io.github.montss:logback-more-appenders`.
 - **1.8.9** is identical to upstream `com.sndyuk:logback-more-appenders:1.8.9`. Only the groupId differs.
 - Java packages and appender class names are unchanged. To switch, replace the groupId `com.sndyuk` with
   `io.github.montss`. Existing `logback.xml` / `logback-spring.xml` files keep working.
+- **2.0.0** removed the appenders deprecated in 1.x: the AWS SDK v1 appenders (`CloudWatchLogbackAppender`,
+  `KinesisStreamLogbackAppender`) and the fluent-logger appender (`DataFluentAppender`). Before upgrading, switch to
+  `CloudWatchLogbackAppenderV2`, `KinesisStreamLogbackAppenderV2` and `FluencyLogbackAppender`. Nothing else changed:
+  2.x still runs on Java 8 and Logback 1.2.
 - Planned changes are in the [roadmap](ROADMAP.md).
 
 Bug reports, feature requests and pull requests are welcome through
@@ -17,25 +21,14 @@ Bug reports, feature requests and pull requests are welcome through
 
 ## Appenders
 
-> [!WARNING]
-> **The AWS SDK for Java v1 appenders are deprecated** (`CloudWatchLogbackAppender`, `KinesisStreamLogbackAppender`).
-> AWS SDK for Java v1 [reached end-of-support on December 31, 2025](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/): since January 2026 it gets no more
-> updates, including security fixes. Use the SDK v2 appenders (`CloudWatchLogbackAppenderV2`,
-> `KinesisStreamLogbackAppenderV2`) instead. The SDK v1 appenders log a warning at start-up and will be removed in
-> 2.0.0.
-
 - [CloudWatch](https://aws.amazon.com/cloudwatch/)
-    - depends on [cloudwatchlogs(v2)](https://aws.amazon.com/sdk-for-java/), or aws-java-sdk-logs(v1) [(DEPRECATED)](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/).
+    - `CloudWatchLogbackAppenderV2`, depends on [cloudwatchlogs](https://aws.amazon.com/sdk-for-java/) (AWS SDK for Java 2.x).
 
 - [Kinesis Stream](https://aws.amazon.com/kinesis/data-streams/)
-    - depends on [kinesis(v2)](https://aws.amazon.com/sdk-for-java/), or aws-java-sdk-kinesis(v1) [(DEPRECATED)](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/).
-
-- [fluentd](http://fluentd.org/) [(DEPRECATED)](https://github.com/fluent/fluent-logger-java/issues/99) use fluency instead
-    - depends on [fluent-logger for Java](https://github.com/fluent/fluent-logger-java).
-    - Install fluentd before running logger.
+    - `KinesisStreamLogbackAppenderV2`, depends on [kinesis](https://aws.amazon.com/sdk-for-java/) (AWS SDK for Java 2.x).
 
 - [fluency](https://github.com/komamitsu/fluency)
-    - depends on [fluency](https://github.com/komamitsu/fluency).
+    - `FluencyLogbackAppender`, depends on [fluency](https://github.com/komamitsu/fluency).
     - Install fluentd before running logger.
     - Optional: send the SLF4J message template (`"User {} logged in"`) in its own field next to the formatted
       message, so log backends can group and count by template. The field is only added when the template differs
@@ -50,9 +43,9 @@ Bug reports, feature requests and pull requests are welcome through
 
 | logback-more-appenders | Spring Boot | Java | Example |
 |---|---|---|---|
-| 1.x | 2.7 | 8, 17 | [spring-boot-2.7/logback-spring.xml](examples/spring-boot-2.7/logback-spring.xml) |
-| 1.x | 3.0, 3.1 | 17 | [spring-boot-3.x/logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml) |
-| 2.x (planned) | 3.x and later | 17 and later | |
+| 1.x, 2.x | 2.7 | 8, 17 | [spring-boot-2.7/logback-spring.xml](examples/spring-boot-2.7/logback-spring.xml) |
+| 1.x, 2.x | 3.0, 3.1 | 17 | [spring-boot-3.x/logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml) |
+| 3.x (planned) | 3.x and later | 17 and later | |
 
 Logback and SLF4J versions come from Spring Boot's dependency management, not from this library.
 Every row is checked in CI on each change: a minimal Spring Boot app runs with the example config and must deliver
@@ -103,33 +96,12 @@ Configure your pom.xml:
         <version>${aws-v2.version}</version>
       </dependency>
 
-      <!-- [Optional, DEPRECATED: AWS SDK v1 reached end-of-support] If you use The CloudWatch appender, You need to add the dependency(aws-java-sdk-logs). -->
-      <dependency>
-        <groupId>com.amazonaws</groupId>
-        <artifactId>aws-java-sdk-logs</artifactId>
-        <version>${aws.version}</version>
-      </dependency>
-
       <!-- [Optional] If you use The Kinesis V2 appender, You need to add the dependency(kinesis). -->
       <dependency>
         <groupId>software.amazon.awssdk</groupId>
         <artifactId>kinesis</artifactId>
         <version>${aws-v2.version}</version>
         <optional>true</optional>
-      </dependency>
-
-      <!-- [Optional, DEPRECATED: AWS SDK v1 reached end-of-support] If you use The Kinesis appender, You need to add the dependency(aws-java-sdk-kinesis). -->
-      <dependency>
-        <groupId>com.amazonaws</groupId>
-        <artifactId>aws-java-sdk-kinesis</artifactId>
-        <version>${aws.version}</version>
-      </dependency>
-
-      <!-- [Optional] If you use The Fluentd appender, You need to add the dependency(fluent-logger). -->
-      <dependency>
-        <groupId>org.fluentd</groupId>
-        <artifactId>fluent-logger</artifactId>
-        <version>${fluentd.logger.version}</version>
       </dependency>
     
       <!-- [Optional] If you use The Fluency appender, You need to add the dependency(fluency). -->
@@ -159,19 +131,8 @@ dependencies {
     // [Optional] If you use the CloudWatch V2 appender, you need to add the dependency (cloudwatchlogs).
     implementation "software.amazon.awssdk:cloudwatchlogs:${awsV2Version}"
 
-    // [Optional, DEPRECATED: AWS SDK v1 reached end-of-support] If you use the CloudWatch appender, you need to add
-    // the dependency (aws-java-sdk-logs).
-    implementation "com.amazonaws:aws-java-sdk-logs:${awsVersion}"
-
     // [Optional] If you use the Kinesis V2 appender, you need to add the dependency (kinesis).
     implementation "software.amazon.awssdk:kinesis:${awsV2Version}"
-
-    // [Optional, DEPRECATED: AWS SDK v1 reached end-of-support] If you use the Kinesis appender, you need to add the
-    // dependency (aws-java-sdk-kinesis).
-    implementation "com.amazonaws:aws-java-sdk-kinesis:${awsVersion}"
-
-    // [Optional] If you use the Fluentd appender, you need to add the dependency (fluent-logger).
-    implementation "org.fluentd:fluent-logger:${fluentdLoggerVersion}"
 
     // [Optional] If you use the Fluency appender, you need to add the dependency (fluency).
     implementation "org.komamitsu:fluency-core:${fluencyVersion}"
@@ -186,8 +147,7 @@ version.
 You can find the sample configuration files here:
 
 - [AWS services, SDK v2 - logback-appenders-aws-v2.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-aws-v2.xml)
-- [AWS services, SDK v1 (DEPRECATED) - logback-appenders-aws.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-aws.xml)
-- [Fluentd - logback-appenders-fluentd.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-fluentd.xml)
+- [Fluentd (Fluency) - logback-appenders-fluentd.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-fluentd.xml)
 - [Stdout/err - logback-appenders-std.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-std.xml)
 
 - [logback.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback.xml)

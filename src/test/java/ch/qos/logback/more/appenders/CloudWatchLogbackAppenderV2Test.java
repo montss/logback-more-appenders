@@ -61,7 +61,7 @@ public class CloudWatchLogbackAppenderV2Test {
 
   private CloudWatchLogbackAppenderV2<ILoggingEvent> appender() {
     CloudWatchLogbackAppenderV2<ILoggingEvent> appender =
-        new CloudWatchLogbackAppenderV2<ILoggingEvent>();
+            new CloudWatchLogbackAppenderV2<>();
     appender.setContext(context);
     AwsConfig config = new AwsConfig();
     config.setRegion("us-east-1");
@@ -95,7 +95,7 @@ public class CloudWatchLogbackAppenderV2Test {
 
     assertEquals(asList("first", "second", "third"), cloudWatch.messages());
     assertEquals(2, cloudWatch.puts.size());
-    for (FakeAwsLogs.Put put : cloudWatch.puts) {
+    for (FakeCloudWatchLogsClient.Put put : cloudWatch.puts) {
       assertEquals(GROUP, put.group);
       assertEquals(STREAM, put.stream);
     }
@@ -126,8 +126,8 @@ public class CloudWatchLogbackAppenderV2Test {
     log(appender, "first");
     appender.stop();
 
-    assertEquals(asList(GROUP), cloudWatch.createdGroups);
-    assertEquals(asList("first"), cloudWatch.messages());
+    assertEquals(Collections.singletonList(GROUP), cloudWatch.createdGroups);
+    assertEquals(Collections.singletonList("first"), cloudWatch.messages());
   }
 
   @Test
@@ -158,10 +158,10 @@ public class CloudWatchLogbackAppenderV2Test {
 
     assertEquals(asList("1", "2", "3", "4", "5", "6"), cloudWatch.messages());
     assertEquals(4, cloudWatch.puts.size());
-    assertEquals(asList("1"), cloudWatch.puts.get(0).messages);
+    assertEquals(Collections.singletonList("1"), cloudWatch.puts.get(0).messages);
     assertEquals(asList("2", "3"), cloudWatch.puts.get(1).messages);
     assertEquals(asList("4", "5"), cloudWatch.puts.get(2).messages);
-    assertEquals(asList("6"), cloudWatch.puts.get(3).messages);
+    assertEquals(Collections.singletonList("6"), cloudWatch.puts.get(3).messages);
   }
 
   @Test
@@ -177,8 +177,8 @@ public class CloudWatchLogbackAppenderV2Test {
     appender.stop();
 
     assertEquals(3, cloudWatch.puts.size());
-    assertEquals(asList(big1), cloudWatch.puts.get(1).messages);
-    assertEquals(asList(big2), cloudWatch.puts.get(2).messages);
+    assertEquals(Collections.singletonList(big1), cloudWatch.puts.get(1).messages);
+    assertEquals(Collections.singletonList(big2), cloudWatch.puts.get(2).messages);
   }
 
   @Test
@@ -191,7 +191,8 @@ public class CloudWatchLogbackAppenderV2Test {
     log(appender, huge);
     appender.stop();
 
-    assertEquals(asList(huge.substring(0, 512) + "...(Omitted)"), cloudWatch.messages());
+    assertEquals(Collections.singletonList(huge.substring(0, 512) + "...(Omitted)"),
+            cloudWatch.messages());
     assertTrue(
         statusMessages(context, Status.WARN)
             .toString()
@@ -229,7 +230,7 @@ public class CloudWatchLogbackAppenderV2Test {
     log(appender, "lost", "second");
     appender.stop();
 
-    assertEquals(asList("second"), cloudWatch.messages());
+    assertEquals(Collections.singletonList("second"), cloudWatch.messages());
     assertNull(cloudWatch.puts.get(0).sequenceToken);
     assertTrue(
         statusMessages(context, Status.WARN)
@@ -247,7 +248,7 @@ public class CloudWatchLogbackAppenderV2Test {
     log(appender, "first", "second");
     appender.stop();
 
-    assertEquals(asList(STREAM), cloudWatch.createdStreams);
+    assertEquals(Collections.singletonList(STREAM), cloudWatch.createdStreams);
     assertEquals(asList("first", "second"), cloudWatch.messages());
     assertEquals(Collections.emptyList(), statusMessages(context, Status.WARN));
   }
@@ -264,7 +265,7 @@ public class CloudWatchLogbackAppenderV2Test {
     appender.stop();
 
     assertEquals(Collections.emptyList(), cloudWatch.createdStreams);
-    assertEquals(asList("second"), cloudWatch.messages());
+    assertEquals(Collections.singletonList("second"), cloudWatch.messages());
     assertTrue(
         statusMessages(context, Status.ERROR)
             .toString()
@@ -274,7 +275,7 @@ public class CloudWatchLogbackAppenderV2Test {
   @Test
   public void requiresLogGroupAndStream() {
     CloudWatchLogbackAppenderV2<ILoggingEvent> appender =
-        new CloudWatchLogbackAppenderV2<ILoggingEvent>();
+            new CloudWatchLogbackAppenderV2<>();
     appender.setContext(context);
     appender.setLogStreamName(STREAM);
     try {

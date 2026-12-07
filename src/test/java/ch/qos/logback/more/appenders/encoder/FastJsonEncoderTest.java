@@ -28,7 +28,7 @@ import org.junit.Test;
 
 /** Tests that {@link FastJsonEncoder} produces valid JSON for messages that need escaping. */
 public class FastJsonEncoderTest {
-  private static ObjectMapper objectMapper = new ObjectMapper();
+  private static final ObjectMapper objectMapper = new ObjectMapper();
 
   /** Lets the JSON reader ignore fields the test does not map. */
   @BeforeClass
@@ -68,7 +68,7 @@ public class FastJsonEncoderTest {
     return new String(encoder.encode(event));
   }
 
-  String[] pattern1 =
+  final String[] pattern1 =
       new String[] {
         "a",
         "abc",
@@ -96,10 +96,10 @@ public class FastJsonEncoderTest {
 
   @Test
   public void test() throws IOException {
-    for (int i = 0; i < pattern1.length; i++) {
-      String messageJson = encode(pattern1[i]);
+    for (String s : pattern1) {
+      String messageJson = encode(s);
       Message message = objectMapper.readValue(messageJson, Message.class);
-      assertEquals(pattern1[i], message.getMessage());
+      assertEquals(s, message.getMessage());
     }
   }
 }

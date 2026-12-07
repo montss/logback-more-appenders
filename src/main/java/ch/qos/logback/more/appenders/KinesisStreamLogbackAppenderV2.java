@@ -71,8 +71,8 @@ public class KinesisStreamLogbackAppenderV2 extends KinesisStreamAppenderBaseV2<
   @Override
   public void start() {
     this.emitter =
-        new IntervalEmitter<ILoggingEvent, PutRecordsRequestEntry>(
-            emitInterval, new KinesisEventMapper(), new KinesisIntervalAppender());
+            new IntervalEmitter<>(
+                    emitInterval, new KinesisEventMapper(), new KinesisIntervalAppender());
     super.start();
   }
 
@@ -100,12 +100,10 @@ public class KinesisStreamLogbackAppenderV2 extends KinesisStreamAppenderBaseV2<
 
     @Override
     public PutRecordsRequestEntry map(ILoggingEvent event) {
-      PutRecordsRequestEntry entry =
-          PutRecordsRequestEntry.builder()
+      return PutRecordsRequestEntry.builder()
               .data(SdkBytes.fromByteArray(encoder.encode(event)))
               .partitionKey(partitionKey.get(event))
               .build();
-      return entry;
     }
   }
 
@@ -144,7 +142,7 @@ public class KinesisStreamLogbackAppenderV2 extends KinesisStreamAppenderBaseV2<
         }
         // Retry only the failed entries, once, after looking at every result.
         List<PutRecordsRequestEntry> failedEntries =
-            new ArrayList<PutRecordsRequestEntry>(putRecordsResult.failedRecordCount());
+                new ArrayList<>(putRecordsResult.failedRecordCount());
         for (int i = 0; i < entries.size(); i++) {
           PutRecordsResultEntry resultEntry = putRecordsResult.records().get(i);
           if (resultEntry.errorCode() != null) {
@@ -163,8 +161,8 @@ public class KinesisStreamLogbackAppenderV2 extends KinesisStreamAppenderBaseV2<
 
   /** Uses a random partition key between 0 and 9999, spreading events over the shards. */
   public static class RandomPartitionKey implements PartitionKey<ILoggingEvent> {
-    private Random rand;
-    private int maxPartition;
+    private final Random rand;
+    private final int maxPartition;
 
     public RandomPartitionKey() {
       this.rand = new Random();

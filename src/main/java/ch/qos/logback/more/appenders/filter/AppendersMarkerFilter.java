@@ -41,7 +41,7 @@ import org.slf4j.Marker;
  */
 public class AppendersMarkerFilter extends AbstractMatcherFilter<ILoggingEvent> {
 
-  private List<String> markers = new ArrayList<String>();
+  private final List<String> markers = new ArrayList<>();
 
   public AppendersMarkerFilter() {
     setOnMatch(FilterReply.NEUTRAL);

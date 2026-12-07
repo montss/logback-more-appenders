@@ -56,7 +56,7 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
   private List<String> ignoredFields;
 
   protected Map<String, Object> createData(E event) {
-    Map<String, Object> data = new HashMap<String, Object>();
+    Map<String, Object> data = new HashMap<>();
     if (event instanceof ILoggingEvent) {
       ILoggingEvent loggingEvent = (ILoggingEvent) event;
       data.put(
@@ -99,7 +99,7 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
     }
 
     if (ignoredFields != null) {
-      ignoredFields.stream().forEach(data::remove);
+      ignoredFields.forEach(data::remove);
     }
 
     return data;
@@ -184,7 +184,7 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
    */
   public void addAdditionalField(Field field) {
     if (additionalFields == null) {
-      additionalFields = new HashMap<String, String>();
+      additionalFields = new HashMap<>();
     }
     additionalFields.put(field.getKey(), field.getValue());
   }
@@ -196,7 +196,7 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
    */
   public void addIgnoredField(String fieldName) {
     if (ignoredFields == null) {
-      ignoredFields = new ArrayList<String>();
+      ignoredFields = new ArrayList<>();
     }
     ignoredFields.add(fieldName);
   }
@@ -212,7 +212,7 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
     addWarn("This appender no longer admits a layout as a sub-component, set an encoder instead.");
     addWarn("To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.");
     addWarn("See also " + CODES_URL + "#layoutInsteadOfEncoder for details");
-    LayoutWrappingEncoder<E> lwe = new LayoutWrappingEncoder<E>();
+    LayoutWrappingEncoder<E> lwe = new LayoutWrappingEncoder<>();
     lwe.setLayout(layout);
     lwe.setContext(context);
     this.setEncoder(lwe);

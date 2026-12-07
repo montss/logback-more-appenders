@@ -51,7 +51,7 @@
   </appender>
 
   <appender name="CLOUDWATCHV2" class="ch.qos.logback.classic.AsyncAppender">
-    <!-- Max queue size of logs which is waiting to be sent (When it reach to the max size, the log will be disappeared). -->
+    <!-- Max queue size of logs which is waiting to be sent (When it reaches to the max size, the log will be disappeared). -->
     <queueSize>999</queueSize>
     <!-- Never block when the queue becomes full. -->
     <neverBlock>true</neverBlock>
@@ -83,7 +83,7 @@
     <shardCount>2</shardCount>
     <!-- [Optional] Default RandomPartitionKey. You can create custom Partition key by implementing PartitionKey interface.
                     Tips: If you won't have multiple shard, you can use the partition key for performance.
-                    ch.qos.logback.more.appenders.KinesisStreamLogbackAppender$SinglePartitionKey
+                    ch.qos.logback.more.appenders.KinesisStreamLogbackAppenderV2$SinglePartitionKey
     -->
     <partitionKey class="ch.qos.logback.more.appenders.KinesisStreamLogbackAppenderV2$RandomPartitionKey" />
     <!-- [Optional] Create the stream automatically. -->
@@ -109,7 +109,7 @@
   </appender>
 
   <appender name="KINESISV2" class="ch.qos.logback.classic.AsyncAppender">
-    <!-- Max queue size of logs which is waiting to be sent (When it reach to the max size, the log will be disappeared). -->
+    <!-- Max queue size of logs which is waiting to be sent (When it reaches to the max size, the log will be disappeared). -->
     <queueSize>999</queueSize>
     <!-- Never block when the queue becomes full. -->
     <neverBlock>true</neverBlock>

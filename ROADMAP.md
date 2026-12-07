@@ -13,9 +13,10 @@ Each phase is one release. Phases are in the order they should ship, not the ord
 - **Java package stays `ch.qos.logback.more.appenders`.** Every existing `logback.xml` / `logback-spring.xml`
   refers to appender classes by fully qualified name. Keeping the package lets people switch by changing only the
   dependency's groupId.
-- **Two release lines.**
-  - `1.x`: Java 8, Logback 1.2, SLF4J 1.7. Targets Spring Boot 2.x.
-  - `2.x`: Java 11+ (17 for Spring Boot 3), Logback 1.4/1.5, SLF4J 2. Targets Spring Boot 3.x / 4.x.
+- **Release lines.**
+  - `2.x` (and `1.x` before it): Java 8, Logback 1.2, SLF4J 1.7. Targets Spring Boot 2.7, 3.0 and 3.1. `2.0.0`
+    only removed the deprecated appenders; the runtime baseline is the same as `1.x`.
+  - `3.x`: Java 11+ (17 for Spring Boot 3), Logback 1.4/1.5, SLF4J 2. Targets Spring Boot 3.x / 4.x.
     The groundwork is on the `logback-1.4` branch.
 - **Semantic versioning.** Deprecations are minor bumps. Removals and runtime baseline changes are major bumps.
 - **Tests before refactors.** The coverage gate (added in Phase 2, raised in Phase 3) comes before the large dependency jumps and removals so they
@@ -47,7 +48,7 @@ Verified: upstream's published `com.sndyuk:logback-more-appenders:1.8.9` has the
 - [x] groupId → `io.github.montss`. Keep artifactId `logback-more-appenders` and version `1.8.9`.
 - [x] POM metadata Central requires: `url`, `scm` and `issueManagement` point to the fork. `developers` keeps sndyuk
       and adds montss.
-- [x] `release` profile: sources and javadoc jars, signing with `maven-gpg-plugin`, and publishing with
+- [x] `release` profile: sources and Javadoc jars, signing with `maven-gpg-plugin`, and publishing with
       `central-publishing-maven-plugin`. It replaces upstream's OSSRH setup, which no longer works since OSSRH was
       shut down in 2025.
 - [x] **Release automation** (`.github/workflows/release.yml`): pushing a `v*` tag runs a workflow that:
@@ -148,7 +149,7 @@ agreed style. The tests come before the AWS SDK v1 upgrade so they can show the 
          hand when needed; Checkstyle catches anything that slips through.
    - [x] License headers: `license-maven-plugin` 4.6 (the last that runs on Java 8; 5.x needs Java 11) checks them
          in `validate`. All files use one `/*` header layout; each keeps its own copyright line.
-   - [ ] Reformat the `logback-1.4` branch the same way before it is merged in Phase 6. Otherwise the merge conflicts
+   - [ ] Reformat the `logback-1.4` branch the same way before it is merged in Phase 6 (`3.0.0`). Otherwise, the merge conflicts
          on every line.
 2. **CloudWatch and Kinesis tests**
    - [x] Tests for `CloudWatchLogbackAppender`, `KinesisStreamLogbackAppender` and their SDK v2 counterparts. They use
@@ -214,24 +215,36 @@ and count by template.
 - [x] Release notes `.github/release-notes/v1.11.0.md` and version `1.11.0`.
 - [x] Tag `v1.11.0` on `main` and check the release on Maven Central and GitHub. Released 2026-10-27.
 
-## Phase 5: `1.12.0`
+## Phase 5: `2.0.0`, breaking: AWS SDK v1 and `fluent-logger` appenders removed
+
+Planned as `1.12.0`. Removing the appenders is a breaking change, so by the semantic versioning rule above it ships
+as `2.0.0`. The runtime baseline (Java 8, Logback 1.2) does not change.
 
 - [x] Drop the Java 9 module (Jigsaw) variant: removed `src/java9/`, `pom-JAVA9MODULE_SLF4J17.xml` and the README
       section about it. This fork never published it.
+- [x] **Removed the AWS SDK v1 appenders** (`CloudWatchLogbackAppender`, `KinesisStreamLogbackAppender`, `AwsAppender`,
+      `KinesisStreamAppenderBase`), their tests and `logback-appenders-aws.xml`, and the `aws-java-sdk-logs` and `aws-java-sdk-kinesis` dependencies.
+      Deprecated since 1.10.0; brought forward from Phase 6.
+- [x] **Removed the `fluent-logger` appender** (`DataFluentAppender`, deprecated since 1.9.0). Also removed the
+      `fluent-logger` dependency. Brought forward from Phase 6. `FluencyLogbackAppender` is the Fluentd appender.
+- [x] AWS SDK v2 2.16.104 → `2.21.46`. It still runs on Java 8; the CloudWatch and Kinesis v2 tests pass unchanged.
+- [x] Raised the JaCoCo minimums to 78% lines / 69% branches, just under the measured 79.4% / 70.3%.
+- [x] Code clean-ups with no change in behaviour: diamond operator, `isEmpty()`, `final` fields, a lambda instead of an
+      anonymous `Runnable`.
+- [ ] Release notes `.github/release-notes/v2.0.0.md` and version `2.0.0`.
+- [ ] Tag `v2.0.0` on `main` and check the release on Maven Central and GitHub.
 
-## Phase 6: `2.0.0`, breaking: modern baseline
+## Phase 6: `3.0.0`, breaking: modern baseline
 
 - [ ] Merge the `logback-1.4` branch work: Java 11+, Logback 1.4 (and verify 1.5), SLF4J 2.
-- [ ] **Remove the AWS SDK v1 appenders.**
-- [ ] Remove the deprecated `fluent-logger` appenders (suggested; deprecated since 1.9.0).
-- [ ] Compatibility matrix: `2.x` → Spring Boot 3.x / 4.x; `1.x` → Spring Boot 2.x.
-- [ ] Decide how long the `1.x` line gets maintenance (security and dependency bumps only), and document it.
+- [x] ~~Remove the AWS SDK v1 appenders and the deprecated `fluent-logger` appenders.~~ Done in Phase 5 (`2.0.0`).
+- [ ] Compatibility matrix: `3.x` → Spring Boot 3.x / 4.x; `2.x` → Spring Boot 2.7, 3.0 and 3.1.
+- [ ] Decide how long the `2.x` line gets maintenance (security and dependency bumps only), and document it.
 
 ## Later / ideas
 
 - Convert these phases into GitHub milestones and issues once the roadmap settles.
 - Dependabot or Renovate for dependencies and GitHub Actions.
-- AWS SDK v2 2.16.104 → a newer 2.x. It is hundreds of releases behind; decide the target version (and check it
-  still supports Java 8) before starting.
+- AWS SDK v2 2.21.46 → a newer 2.x (2.16.104 → 2.21.46 was done in Phase 5, `2.0.0`). Check it still supports Java 8 first.
 - Maven Wrapper (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`) so CI and local builds use the same pinned Maven
   version. Today CI uses whatever Maven the `ubuntu-latest` runner image ships (3.10.0 as of 2026-10-26).
