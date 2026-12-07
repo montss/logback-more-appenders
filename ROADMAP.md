@@ -73,7 +73,8 @@ Verified: upstream's published `com.sndyuk:logback-more-appenders:1.8.9` has the
 `.github/release-notes/vX.Y.Z.md`, merge it, then tag that commit on `main` with `vX.Y.Z` and push the tag.
 
 **Release notes format:** follow the [Spring Boot release notes](https://github.com/spring-projects/spring-boot/releases/tag/v4.0.9)
-layout. Use only the sections that have entries, in this order: `## :warning: Deprecations`, `## :star: New Features`,
+layout. Use only the sections that have entries, in this order: `## :warning: Breaking Changes` (major releases only),
+`## :warning: Deprecations`, `## :star: New Features`,
 `## :lady_beetle: Bug Fixes`, `## :notebook_with_decorative_cover: Documentation`, `## :hammer: Dependency Upgrades`
 (always its own section; one line each, "Upgrade X from A to B", "Replace X A with Y B" or "Add X B", covering
 runtime dependencies and build plugins), and `## :heart: Contributors`. When the notes file
@@ -231,7 +232,7 @@ as `2.0.0`. The runtime baseline (Java 8, Logback 1.2) does not change.
 - [x] Raised the JaCoCo minimums to 78% lines / 69% branches, just under the measured 79.4% / 70.3%.
 - [x] Code clean-ups with no change in behaviour: diamond operator, `isEmpty()`, `final` fields, a lambda instead of an
       anonymous `Runnable`.
-- [ ] Release notes `.github/release-notes/v2.0.0.md` and version `2.0.0`.
+- [x] Release notes `.github/release-notes/v2.0.0.md` and version `2.0.0`.
 - [ ] Tag `v2.0.0` on `main` and check the release on Maven Central and GitHub.
 
 ## Phase 6: `3.0.0`, breaking: modern baseline
