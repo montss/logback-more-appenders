@@ -88,7 +88,7 @@ public abstract class ReplacePatternLayoutEncoderBase
       for (int j = 0; j < from.length; j++) {
         char[] f = from[j];
         if (i + f.length > buff.length()) {
-          continue FROM;
+          continue;
         }
         for (int k = 0; k < f.length; k++) {
           if (f[k] != buff.charAt(i + k)) {
@@ -109,7 +109,7 @@ public abstract class ReplacePatternLayoutEncoderBase
   /** Pattern layout that passes each converter's output through the {@link Writer}. */
   protected static class ReplacePatternLayout extends PatternLayout {
     Converter<ILoggingEvent> head;
-    private Writer writer;
+    private final Writer writer;
 
     public ReplacePatternLayout(Writer writer) {
       this.writer = writer;

@@ -25,7 +25,7 @@ import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 
 /**
- * Base class for the AWS SDK v2 appenders. On start it resolves the AWS credentials from the
+ * Base class for the AWS SDK v2 appenders. On start, it resolves the AWS credentials from the
  * credentials file, the profile, or the default credentials provider chain, in that order.
  *
  * @param <E> the type of the logged events
@@ -39,14 +39,14 @@ public abstract class AwsAppenderV2<E> extends AppenderBase<E> {
   @Override
   public void start() {
     try {
-      if (config.getCredentialFilePath() != null && config.getCredentialFilePath().length() > 0) {
+      if (config.getCredentialFilePath() != null && !config.getCredentialFilePath().isEmpty()) {
         Properties props = new Properties();
         props.load(getClass().getClassLoader().getResourceAsStream(config.getCredentialFilePath()));
         this.credentialsProvider =
             StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(
                     props.getProperty("accessKey"), props.getProperty("secretKey")));
-      } else if (config.getProfile() != null && config.getProfile().length() > 0) {
+      } else if (config.getProfile() != null && !config.getProfile().isEmpty()) {
         this.credentialsProvider =
             DefaultCredentialsProvider.builder().profileName(config.getProfile()).build();
       } else {

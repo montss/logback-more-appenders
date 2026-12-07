@@ -29,12 +29,14 @@ import ch.qos.logback.core.status.Status;
 import ch.qos.logback.more.appenders.FakeFluentdServer.Event;
 import ch.qos.logback.more.appenders.marker.MapMarker;
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.After;
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.slf4j.MDC;
@@ -55,20 +57,23 @@ public class LogbackAppenderTest {
   private static Logger log;
   private static ListAppender<ILoggingEvent> securityAlerts;
 
-  /** Starts the fake Fluentd and configures Logback from logback-appender-test.xml. */
+  /**
+   * Starts the fake Fluentd and configures Logback from logback-appender-test.xml.
+   */
   @BeforeClass
-  @SuppressWarnings("unchecked")
   public static void before() throws Exception {
     fluentd = new FakeFluentdServer();
     context = new LoggerContext();
     context.putProperty("fluentd.port", String.valueOf(fluentd.port()));
     JoranConfigurator configurator = new JoranConfigurator();
     configurator.setContext(context);
-    configurator.doConfigure(LogbackAppenderTest.class.getResource("/logback-appender-test.xml"));
+    URL resource = LogbackAppenderTest.class.getResource("/logback-appender-test.xml");
+    Assert.assertNotNull(resource);
+    configurator.doConfigure(resource);
     log = context.getLogger(LogbackAppenderTest.class);
     securityAlerts =
-        (ListAppender<ILoggingEvent>)
-            context.getLogger(Logger.ROOT_LOGGER_NAME).getAppender("SECURITY_ALERT");
+            (ListAppender<ILoggingEvent>)
+                    context.getLogger(Logger.ROOT_LOGGER_NAME).getAppender("SECURITY_ALERT");
     assertNoLogbackProblems();
   }
 
@@ -159,7 +164,7 @@ public class LogbackAppenderTest {
 
   @Test
   public void logMapMarker() throws Exception {
-    Map<String, String> map = new HashMap<String, String>();
+    Map<String, String> map = new HashMap<>();
     map.put("key1", "value1");
     map.put("key2", "value2");
     log.debug(new MapMarker("MAP_MARKER", map), "logMapMarker");
@@ -170,7 +175,7 @@ public class LogbackAppenderTest {
 
   @Test
   public void logNestedMapMarker() throws Exception {
-    Map<String, String> map = new HashMap<String, String>();
+    Map<String, String> map = new HashMap<>();
     map.put("key1", "value1");
     map.put("key2", "value2");
     Marker notifyMarker = MarkerFactory.getDetachedMarker("NOTIFY");
@@ -185,25 +190,24 @@ public class LogbackAppenderTest {
   @Test
   public void logDecidedByAppendersMarkerFilter() throws Exception {
     log.debug(
-        MarkerFactory.getDetachedMarker("SECURITY_ALERT"),
-        "logDecidedByAppendersMarkerFilter alert");
+            MarkerFactory.getDetachedMarker("SECURITY_ALERT"),
+            "logDecidedByAppendersMarkerFilter alert");
     log.debug("logDecidedByAppendersMarkerFilter plain");
 
-    List<String> alerts = new ArrayList<String>();
+    List<String> alerts = new ArrayList<>();
     for (ILoggingEvent event : securityAlerts.list) {
       alerts.add(event.getFormattedMessage());
     }
     assertTrue("alert kept: " + alerts, alerts.contains("logDecidedByAppendersMarkerFilter alert"));
-    assertTrue(
-        "plain event filtered out: " + alerts,
-        !alerts.contains("logDecidedByAppendersMarkerFilter plain"));
+    assertFalse("plain event filtered out: " + alerts,
+            alerts.contains("logDecidedByAppendersMarkerFilter plain"));
     // the marker filter is on SECURITY_ALERT only, so Fluentd still gets both
     fluentd.awaitMessage("message", "logDecidedByAppendersMarkerFilter alert", TIMEOUT_MILLIS);
     fluentd.awaitMessage("message", "logDecidedByAppendersMarkerFilter plain", TIMEOUT_MILLIS);
   }
 
   private static void assertNoLogbackProblems() {
-    List<Status> problems = new ArrayList<Status>();
+    List<Status> problems = new ArrayList<>();
     for (Status status : context.getStatusManager().getCopyOfStatusList()) {
       if (status.getEffectiveLevel() >= Status.WARN) {
         problems.add(status);

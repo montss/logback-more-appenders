@@ -39,7 +39,7 @@ public class FluencyMessageTemplateTest {
   @Before
   public void setUp() {
     context = new LoggerContext();
-    appender = new FluencyLogbackAppender<ILoggingEvent>();
+    appender = new FluencyLogbackAppender<>();
     appender.setContext(context);
   }
 
@@ -104,7 +104,7 @@ public class FluencyMessageTemplateTest {
 
   @Test
   public void ignoresEventsThatAreNotLoggingEvents() {
-    FluencyLogbackAppender<String> stringAppender = new FluencyLogbackAppender<String>();
+    FluencyLogbackAppender<String> stringAppender = new FluencyLogbackAppender<>();
     stringAppender.setContext(context);
     stringAppender.setCaptureMessageTemplate(true);
 

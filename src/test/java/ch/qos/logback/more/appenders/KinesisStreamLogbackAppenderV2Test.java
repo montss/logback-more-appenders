@@ -88,8 +88,9 @@ public class KinesisStreamLogbackAppenderV2Test {
     appender.stop();
 
     assertEquals(asList("first", "second", "third"), kinesis.data());
-    assertEquals(asList(asList("first"), asList("second", "third")), kinesis.putCalls);
-    for (FakeAmazonKinesis.Record record : kinesis.records) {
+    assertEquals(asList(Collections.singletonList("first"), asList("second", "third")),
+            kinesis.putCalls);
+    for (FakeKinesisClient.Record record : kinesis.records) {
       assertEquals(STREAM, record.stream);
       assertEquals("0", record.partitionKey);
     }
@@ -112,7 +113,7 @@ public class KinesisStreamLogbackAppenderV2Test {
     }
     appender.stop();
 
-    assertEquals(asList(STREAM), kinesis.createdStreams);
+    assertEquals(Collections.singletonList(STREAM), kinesis.createdStreams);
     assertEquals(Integer.valueOf(2), kinesis.streams.get(STREAM));
     assertTrue("the stream should become active", appender.active);
   }
@@ -127,7 +128,8 @@ public class KinesisStreamLogbackAppenderV2Test {
     log(appender, "first", "second");
     appender.stop();
 
-    assertEquals(asList(asList("first"), asList("first", "second")), kinesis.putCalls);
+    assertEquals(asList(Collections.singletonList("first"), asList("first", "second")),
+            kinesis.putCalls);
     assertEquals(asList("first", "second"), kinesis.data());
   }
 
@@ -141,7 +143,7 @@ public class KinesisStreamLogbackAppenderV2Test {
     log(appender, "lost", "second");
     appender.stop();
 
-    assertEquals(asList("second"), kinesis.data());
+    assertEquals(Collections.singletonList("second"), kinesis.data());
     assertTrue(
         statusMessages(context, Status.ERROR)
             .toString()
@@ -159,7 +161,8 @@ public class KinesisStreamLogbackAppenderV2Test {
     log(appender, "a", "b", "c");
     appender.stop();
 
-    assertEquals(asList(asList("first"), asList("a", "b", "c"), asList("b")), kinesis.putCalls);
+    assertEquals(asList(Collections.singletonList("first"), asList("a", "b", "c"),
+            Collections.singletonList("b")), kinesis.putCalls);
     assertEquals(asList("first", "a", "c", "b"), kinesis.data());
     assertEquals(Collections.emptyList(), statusMessages(context, Status.WARN));
   }

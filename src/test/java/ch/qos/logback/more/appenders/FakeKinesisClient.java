@@ -43,22 +43,40 @@ import software.amazon.awssdk.services.kinesis.model.StreamStatus;
  */
 final class FakeKinesisClient implements KinesisClient {
 
+  /** One record as the service accepted it. */
+  static final class Record {
+    final String stream;
+    final String partitionKey;
+    final String data;
+
+    Record(String stream, String partitionKey, String data) {
+      this.stream = stream;
+      this.partitionKey = partitionKey;
+      this.data = data;
+    }
+
+    @Override
+    public String toString() {
+      return stream + "[" + partitionKey + "] " + data;
+    }
+  }
+
   /** Shard count per stream. */
-  final Map<String, Integer> streams = new ConcurrentHashMap<String, Integer>();
+  final Map<String, Integer> streams = new ConcurrentHashMap<>();
 
-  final List<String> createdStreams = new CopyOnWriteArrayList<String>();
+  final List<String> createdStreams = new CopyOnWriteArrayList<>();
   /** The records of each PutRecords call, accepted or not. */
-  final List<List<String>> putCalls = new CopyOnWriteArrayList<List<String>>();
+  final List<List<String>> putCalls = new CopyOnWriteArrayList<>();
 
-  final List<FakeAmazonKinesis.Record> records =
-      new CopyOnWriteArrayList<FakeAmazonKinesis.Record>();
+  final List<Record> records =
+          new CopyOnWriteArrayList<>();
 
   /** Number of PutRecords calls still to reject every record of. */
   volatile int failAllPuts;
   /** Number of PutRecords calls still to throw on. */
   volatile int throwPuts;
   /** Data of records to reject once, each. */
-  final Set<String> failOnce = Collections.synchronizedSet(new HashSet<String>());
+  final Set<String> failOnce = Collections.synchronizedSet(new HashSet<>());
 
   volatile boolean closed;
 
@@ -69,8 +87,8 @@ final class FakeKinesisClient implements KinesisClient {
 
   /** The data of all accepted records, in order. */
   List<String> data() {
-    List<String> all = new ArrayList<String>();
-    for (FakeAmazonKinesis.Record record : records) {
+    List<String> all = new ArrayList<>();
+    for (Record record : records) {
       all.add(record.data);
     }
     return all;
@@ -101,7 +119,7 @@ final class FakeKinesisClient implements KinesisClient {
 
   @Override
   public synchronized PutRecordsResponse putRecords(PutRecordsRequest request) {
-    List<String> call = new ArrayList<String>();
+    List<String> call = new ArrayList<>();
     for (PutRecordsRequestEntry entry : request.records()) {
       call.add(entry.data().asString(StandardCharsets.UTF_8));
     }
@@ -123,7 +141,7 @@ final class FakeKinesisClient implements KinesisClient {
     if (failAll) {
       failAllPuts--;
     }
-    List<PutRecordsResultEntry> results = new ArrayList<PutRecordsResultEntry>();
+    List<PutRecordsResultEntry> results = new ArrayList<>();
     int failed = 0;
     for (int i = 0; i < call.size(); i++) {
       String data = call.get(i);
@@ -136,7 +154,7 @@ final class FakeKinesisClient implements KinesisClient {
                 .build());
       } else {
         PutRecordsRequestEntry entry = request.records().get(i);
-        records.add(new FakeAmazonKinesis.Record(request.streamName(), entry.partitionKey(), data));
+        records.add(new Record(request.streamName(), entry.partitionKey(), data));
         results.add(PutRecordsResultEntry.builder().sequenceNumber(String.valueOf(i)).build());
       }
     }

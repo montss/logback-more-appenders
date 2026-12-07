@@ -65,8 +65,8 @@ final class FakeFluentdServer implements AutoCloseable {
   }
 
   private final ServerSocket serverSocket;
-  private final List<Event> events = new CopyOnWriteArrayList<Event>();
-  private final List<Socket> clients = new CopyOnWriteArrayList<Socket>();
+  private final List<Event> events = new CopyOnWriteArrayList<>();
+  private final List<Socket> clients = new CopyOnWriteArrayList<>();
   private volatile boolean running = true;
 
   FakeFluentdServer() throws IOException {
@@ -81,7 +81,7 @@ final class FakeFluentdServer implements AutoCloseable {
   }
 
   List<Event> events() {
-    return new ArrayList<Event>(events);
+    return new ArrayList<>(events);
   }
 
   /** Waits until an event matches, failing with the received events after the timeout. */
@@ -137,7 +137,7 @@ final class FakeFluentdServer implements AutoCloseable {
         ArrayValue message = unpacker.unpackValue().asArrayValue();
         String tag = message.get(0).asStringValue().asString();
         Value entries = message.get(1);
-        Value option = null;
+        Value option;
         if (entries.isBinaryValue() || entries.isStringValue()) {
           // PackedForward: a binary stream of [time, record] pairs
           byte[] packed =
@@ -194,7 +194,7 @@ final class FakeFluentdServer implements AutoCloseable {
   }
 
   private static Map<String, Object> toMap(MapValue map) {
-    Map<String, Object> result = new HashMap<String, Object>();
+    Map<String, Object> result = new HashMap<>();
     for (Map.Entry<Value, Value> entry : map.entrySet()) {
       result.put(entry.getKey().asStringValue().asString(), toJava(entry.getValue()));
     }
@@ -212,7 +212,7 @@ final class FakeFluentdServer implements AutoCloseable {
       return toMap(value.asMapValue());
     }
     if (value.isArrayValue()) {
-      List<Object> list = new ArrayList<Object>();
+      List<Object> list = new ArrayList<>();
       for (Value item : value.asArrayValue()) {
         list.add(toJava(item));
       }

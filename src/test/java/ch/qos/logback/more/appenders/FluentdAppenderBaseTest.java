@@ -37,7 +37,7 @@ public class FluentdAppenderBaseTest {
 
   /** Creating a test appender to be a test proxy. */
   static class TestAppender<E> extends FluentdAppenderBase<E> {
-    protected List<E> appended = new ArrayList<E>();
+    protected List<E> appended = new ArrayList<>();
 
     @Override
     protected void append(E event) {
@@ -187,7 +187,7 @@ public class FluentdAppenderBaseTest {
   }
 
   private MapMarker makeMapMarker(String name) {
-    Map<String, String> map = new HashMap<String, String>();
+    Map<String, String> map = new HashMap<>();
     map.put("key1", "value1");
     map.put("key2", "value2");
 

@@ -59,25 +59,11 @@ final class AwsTestSupport {
 
   /** The messages of the status entries at this level or above that the appender reported. */
   static List<String> statusMessages(LoggerContext context, int level) {
-    List<String> messages = new ArrayList<String>();
+    List<String> messages = new ArrayList<>();
     for (Status status : context.getStatusManager().getCopyOfStatusList()) {
       if (status.getLevel() >= level) {
         Throwable cause = status.getThrowable();
         messages.add(status.getMessage() + (cause == null ? "" : " / " + cause.getMessage()));
-      }
-    }
-    return messages;
-  }
-
-  /** The start-up warning of the deprecated AWS SDK v1 appenders. */
-  static final String SDK_V1_DEPRECATION = "uses the AWS SDK for Java v1";
-
-  /** Like {@link #statusMessages}, without the expected SDK v1 deprecation warning. */
-  static List<String> problems(LoggerContext context, int level) {
-    List<String> messages = statusMessages(context, level);
-    for (java.util.Iterator<String> it = messages.iterator(); it.hasNext(); ) {
-      if (it.next().contains(SDK_V1_DEPRECATION)) {
-        it.remove();
       }
     }
     return messages;

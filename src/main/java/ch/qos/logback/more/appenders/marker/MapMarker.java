@@ -17,6 +17,7 @@
 package ch.qos.logback.more.appenders.marker;
 
 import java.util.Map;
+import java.util.Objects;
 import org.slf4j.Marker;
 
 /** A marker that carries a map. The Fluentd appenders send the map as a field of the record. */
@@ -47,7 +48,7 @@ public class MapMarker extends LeafMarker {
 
     if (o instanceof MapMarker) {
       final MapMarker that = (MapMarker) o;
-      return map != null ? map.equals(that.map) : that.map == null;
+      return Objects.equals(map, that.map);
     }
     if (o instanceof Marker) {
       final Marker that = (Marker) o;

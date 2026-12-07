@@ -45,13 +45,33 @@ import software.amazon.awssdk.services.cloudwatchlogs.model.ResourceNotFoundExce
  */
 final class FakeCloudWatchLogsClient implements CloudWatchLogsClient {
 
-  final Set<String> groups = new TreeSet<String>();
-  /** Log streams per log group. */
-  final Map<String, Set<String>> streams = new TreeMap<String, Set<String>>();
+  /** One PutLogEvents call as the service received it. */
+  static final class Put {
+    final String group;
+    final String stream;
+    final String sequenceToken;
+    final List<String> messages;
 
-  final List<String> createdGroups = new CopyOnWriteArrayList<String>();
-  final List<String> createdStreams = new CopyOnWriteArrayList<String>();
-  final List<FakeAwsLogs.Put> puts = new CopyOnWriteArrayList<FakeAwsLogs.Put>();
+    Put(String group, String stream, String sequenceToken, List<String> messages) {
+      this.group = group;
+      this.stream = stream;
+      this.sequenceToken = sequenceToken;
+      this.messages = messages;
+    }
+
+    @Override
+    public String toString() {
+      return group + "/" + stream + " " + messages;
+    }
+  }
+
+  final Set<String> groups = new TreeSet<>();
+  /** Log streams per log group. */
+  final Map<String, Set<String>> streams = new TreeMap<>();
+
+  final List<String> createdGroups = new CopyOnWriteArrayList<>();
+  final List<String> createdStreams = new CopyOnWriteArrayList<>();
+  final List<Put> puts = new CopyOnWriteArrayList<>();
   /** Number of PutLogEvents calls still to fail. */
   int failPuts;
 
@@ -65,18 +85,13 @@ final class FakeCloudWatchLogsClient implements CloudWatchLogsClient {
   }
 
   private Set<String> streamsOf(String group) {
-    Set<String> set = streams.get(group);
-    if (set == null) {
-      set = new TreeSet<String>();
-      streams.put(group, set);
-    }
-    return set;
+    return streams.computeIfAbsent(group, k -> new TreeSet<>());
   }
 
   /** All messages received, in order. */
   List<String> messages() {
-    List<String> all = new ArrayList<String>();
-    for (FakeAwsLogs.Put put : puts) {
+    List<String> all = new ArrayList<>();
+    for (Put put : puts) {
       all.addAll(put.messages);
     }
     return all;
@@ -85,7 +100,7 @@ final class FakeCloudWatchLogsClient implements CloudWatchLogsClient {
   @Override
   public synchronized DescribeLogGroupsResponse describeLogGroups(
       DescribeLogGroupsRequest request) {
-    List<LogGroup> found = new ArrayList<LogGroup>();
+    List<LogGroup> found = new ArrayList<>();
     for (String group : groups) {
       if (group.startsWith(request.logGroupNamePrefix())) {
         found.add(LogGroup.builder().logGroupName(group).build());
@@ -105,7 +120,7 @@ final class FakeCloudWatchLogsClient implements CloudWatchLogsClient {
   public synchronized DescribeLogStreamsResponse describeLogStreams(
       DescribeLogStreamsRequest request) {
     requireGroup(request.logGroupName());
-    List<LogStream> found = new ArrayList<LogStream>();
+    List<LogStream> found = new ArrayList<>();
     for (String stream : streamsOf(request.logGroupName())) {
       if (stream.startsWith(request.logStreamNamePrefix())) {
         found.add(LogStream.builder().logStreamName(stream).build());
@@ -134,12 +149,12 @@ final class FakeCloudWatchLogsClient implements CloudWatchLogsClient {
           .message("The specified log stream does not exist: " + request.logStreamName())
           .build();
     }
-    List<String> messages = new ArrayList<String>();
+    List<String> messages = new ArrayList<>();
     for (InputLogEvent event : request.logEvents()) {
       messages.add(event.message());
     }
     puts.add(
-        new FakeAwsLogs.Put(
+        new Put(
             request.logGroupName(), request.logStreamName(), request.sequenceToken(), messages));
     return PutLogEventsResponse.builder().nextSequenceToken("token-" + (++token)).build();
   }

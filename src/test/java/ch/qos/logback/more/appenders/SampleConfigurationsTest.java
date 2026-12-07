@@ -21,20 +21,21 @@ import static org.junit.Assert.assertTrue;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.joran.JoranConfigurator;
 import ch.qos.logback.core.status.Status;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.Assert;
 import org.junit.Test;
 
 /**
  * Loads the sample configs that the README links to and fails on any Logback warning or error, so
- * every documented option really exists and the samples can be copied as they are. Only the
- * deprecation warning of the AWS SDK v1 appenders is expected.
+ * every documented option really exists and the samples can be copied as they are.
  */
 public class SampleConfigurationsTest {
 
   @Test
   public void logbackXml() throws Exception {
-    // includes logback-appenders-aws.xml, -aws-v2.xml, -fluentd.xml and -std.xml
+    // includes logback-appenders-aws-v2.xml, -fluentd.xml and -std.xml
     assertLoadsCleanly("/logback.xml");
   }
 
@@ -43,12 +44,12 @@ public class SampleConfigurationsTest {
     try {
       JoranConfigurator configurator = new JoranConfigurator();
       configurator.setContext(context);
-      configurator.doConfigure(SampleConfigurationsTest.class.getResource(resource));
-      List<Status> problems = new ArrayList<Status>();
+      URL url = SampleConfigurationsTest.class.getResource(resource);
+      Assert.assertNotNull(url);
+      configurator.doConfigure(url);
+      List<Status> problems = new ArrayList<>();
       for (Status status : context.getStatusManager().getCopyOfStatusList()) {
-        // The deprecated AWS SDK v1 appenders are meant to warn at start-up.
-        if (status.getEffectiveLevel() >= Status.WARN
-            && !status.getMessage().contains(AwsTestSupport.SDK_V1_DEPRECATION)) {
+        if (status.getEffectiveLevel() >= Status.WARN) {
           problems.add(status);
         }
       }
