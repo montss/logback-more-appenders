@@ -17,10 +17,10 @@
 
   <properties>
     <fluency.version>2.7.3</fluency.version>
-    <logback.version>1.2.13</logback.version>
+    <logback.version>1.4.14</logback.version>
     <jackson.version>2.15.2</jackson.version>
     <aws-v2.version>2.21.46</aws-v2.version>
-    <jdk.version>8</jdk.version>
+    <jdk.version>17</jdk.version>
     <project.build.sourceEncoding>utf-8</project.build.sourceEncoding>
   </properties>
 
@@ -31,8 +31,7 @@
       <plugin>
         <groupId>com.mycila</groupId>
         <artifactId>license-maven-plugin</artifactId>
-        <!-- 4.6 is the last version that runs on Java 8; 5.x needs Java 11. -->
-        <version>4.6</version>
+        <version>5.1.2</version>
         <executions>
           <execution>
             <id>check-license-headers</id>
@@ -74,10 +73,10 @@
         <version>3.6.0</version>
         <dependencies>
           <dependency>
-            <!-- 9.3 is the last Checkstyle that runs on Java 8; 10.x needs Java 11. -->
+            <!-- 12.3.1 is the last Checkstyle that runs on Java 17; 13.x needs Java 21. -->
             <groupId>com.puppycrawl.tools</groupId>
             <artifactId>checkstyle</artifactId>
-            <version>9.3</version>
+            <version>12.3.1</version>
           </dependency>
         </dependencies>
         <executions>
@@ -112,8 +111,7 @@
         <version>3.16.0</version>
         <configuration>
           <encoding>${project.build.sourceEncoding}</encoding>
-          <source>${jdk.version}</source>
-          <target>${jdk.version}</target>
+          <release>${jdk.version}</release>
         </configuration>
       </plugin>
       <plugin>
@@ -161,7 +159,7 @@
         <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-enforcer-plugin</artifactId>
-            <version>3.6.3</version>
+            <version>3.7.0</version>
             <executions>
                 <execution>
                     <id>enforce-maven</id>
@@ -186,7 +184,7 @@
                  minimums. Raise them as tests are added; never lower them. -->
             <groupId>org.jacoco</groupId>
             <artifactId>jacoco-maven-plugin</artifactId>
-            <version>0.8.15</version>
+            <version>0.8.16</version>
             <executions>
                 <execution>
                     <id>prepare-agent</id>

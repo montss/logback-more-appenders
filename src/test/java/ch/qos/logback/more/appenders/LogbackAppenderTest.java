@@ -63,7 +63,7 @@ public class LogbackAppenderTest {
   @BeforeClass
   public static void before() throws Exception {
     fluentd = new FakeFluentdServer();
-    context = new LoggerContext();
+    context = TestLoggerContexts.create();
     context.putProperty("fluentd.port", String.valueOf(fluentd.port()));
     JoranConfigurator configurator = new JoranConfigurator();
     configurator.setContext(context);
@@ -88,6 +88,7 @@ public class LogbackAppenderTest {
     }
   }
 
+  /** Clears the MDC, so values from one test do not leak into the next. */
   @After
   public void clearMdc() {
     MDC.clear();
@@ -185,6 +186,49 @@ public class LogbackAppenderTest {
     Event event = fluentd.awaitMessage("message", "logNestedMapMarker", TIMEOUT_MILLIS);
     assertEquals(notifyMarker.toString(), event.record.get("marker"));
     assertEquals(map, event.record.get("marker.MAP_MARKER"));
+  }
+
+  @Test
+  public void logSeveralMarkers() throws Exception {
+    // SLF4J 2 lets one event carry several markers; all of them are sent, not only the first.
+    log.atDebug()
+        .addMarker(MarkerFactory.getDetachedMarker("SEND_EMAIL"))
+        .addMarker(MarkerFactory.getDetachedMarker("AUDIT"))
+        .log("logSeveralMarkers");
+
+    Event event = fluentd.awaitMessage("message", "logSeveralMarkers", TIMEOUT_MILLIS);
+    assertEquals("SEND_EMAIL, AUDIT", event.record.get("marker"));
+  }
+
+  @Test
+  public void logSeveralMarkersWithMapMarker() throws Exception {
+    Map<String, String> map = new HashMap<>();
+    map.put("key1", "value1");
+    log.atDebug()
+        .addMarker(MarkerFactory.getDetachedMarker("SEND_EMAIL"))
+        .addMarker(new MapMarker("MAP_MARKER", map))
+        .log("logSeveralMarkersWithMapMarker");
+
+    Event event =
+        fluentd.awaitMessage("message", "logSeveralMarkersWithMapMarker", TIMEOUT_MILLIS);
+    assertEquals("SEND_EMAIL", event.record.get("marker"));
+    assertEquals(map, event.record.get("marker.MAP_MARKER"));
+  }
+
+  @Test
+  public void markerFilterMatchesLaterMarker() throws Exception {
+    // The filter's marker is the event's second marker.
+    log.atDebug()
+        .addMarker(MarkerFactory.getDetachedMarker("AUDIT"))
+        .addMarker(MarkerFactory.getDetachedMarker("SECURITY_ALERT"))
+        .log("markerFilterMatchesLaterMarker");
+
+    List<String> alerts = new ArrayList<>();
+    for (ILoggingEvent event : securityAlerts.list) {
+      alerts.add(event.getFormattedMessage());
+    }
+    assertTrue(
+        "alert kept: " + alerts, alerts.contains("markerFilterMatchesLaterMarker"));
   }
 
   @Test

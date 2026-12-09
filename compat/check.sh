@@ -7,7 +7,7 @@
 #   3. Fluentd received the events, tagged logs.compat-check.
 #
 # Usage: compat/check.sh <example-dir> [fluentd-container]
-#   example-dir:       spring-boot-2.7 or spring-boot-3.x (a folder under examples/)
+#   example-dir:       spring-boot-3.x (a folder under examples/)
 #   fluentd-container: name of the running Fluentd container (default: compat-fluentd)
 # Run from the repository root, with Fluentd listening on localhost:24224 (see compat/fluentd/fluent.conf).
 set -euo pipefail

@@ -3,7 +3,7 @@
     Minimal Spring Boot app used by the Spring Boot compatibility check (.github/workflows/build.yml).
     Not part of the library build. The Spring Boot version is a build parameter, so one app covers every
     row of the compatibility matrix:
-      $ mvn -f compat/spring-boot-app/pom.xml package -Dspring-boot.version=3.1.12 -Djava.version=17
+      $ mvn -f compat/spring-boot-app/pom.xml package -Dspring-boot.version=3.2.12 -Djava.version=17
   -->
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.montss.compat</groupId>
@@ -11,10 +11,10 @@
   <version>1</version>
 
   <properties>
-    <spring-boot.version>2.7.18</spring-boot.version>
+    <spring-boot.version>3.2.12</spring-boot.version>
     <logback-more-appenders.version>1.9.0</logback-more-appenders.version>
     <fluency.version>2.7.3</fluency.version>
-    <java.version>1.8</java.version>
+    <java.version>17</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

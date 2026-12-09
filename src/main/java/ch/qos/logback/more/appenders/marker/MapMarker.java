@@ -16,6 +16,7 @@
 
 package ch.qos.logback.more.appenders.marker;
 
+import java.io.Serial;
 import java.util.Map;
 import java.util.Objects;
 import org.slf4j.Marker;
@@ -23,11 +24,18 @@ import org.slf4j.Marker;
 /** A marker that carries a map. The Fluentd appenders send the map as a field of the record. */
 public class MapMarker extends LeafMarker {
 
+  @Serial
   private static final long serialVersionUID = 1L;
 
   private final Map<String, ?> map;
   private String mapStr;
 
+  /**
+   * Creates a marker that carries a map.
+   *
+   * @param name the marker name
+   * @param map the map sent as a field of the record
+   */
   public MapMarker(String name, Map<String, ?> map) {
     super(name);
     this.map = map;
@@ -46,12 +54,10 @@ public class MapMarker extends LeafMarker {
       return false;
     }
 
-    if (o instanceof MapMarker) {
-      final MapMarker that = (MapMarker) o;
+    if (o instanceof MapMarker that) {
       return Objects.equals(map, that.map);
     }
-    if (o instanceof Marker) {
-      final Marker that = (Marker) o;
+    if (o instanceof Marker that) {
       return that.equals(this);
     }
     return false;

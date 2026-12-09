@@ -40,7 +40,7 @@ public class SampleConfigurationsTest {
   }
 
   private static void assertLoadsCleanly(String resource) throws Exception {
-    LoggerContext context = new LoggerContext();
+    LoggerContext context = TestLoggerContexts.create();
     try {
       JoranConfigurator configurator = new JoranConfigurator();
       configurator.setContext(context);

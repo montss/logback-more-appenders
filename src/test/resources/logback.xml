@@ -10,10 +10,10 @@
     <appender-ref ref="CLOUDWATCHV2" />
     <appender-ref ref="FLUENCY" />
     <appender-ref ref="SECURITY_ALERT" />
+    <appender-ref ref="JSON_ENCODING" />
   </logger>
 
-  <root>
-    <level value="DEBUG" />
+  <root level="DEBUG">
     <appender-ref ref="STDOUT" />
   </root>
 

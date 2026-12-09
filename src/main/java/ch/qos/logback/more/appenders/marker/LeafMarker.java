@@ -16,16 +16,23 @@
 
 package ch.qos.logback.more.appenders.marker;
 
+import java.io.Serial;
 import java.util.Iterator;
 import org.slf4j.Marker;
 
 /** A marker with a name and no references to other markers. */
 public class LeafMarker implements Marker {
 
+  @Serial
   private static final long serialVersionUID = 1L;
 
   private final String name;
 
+  /**
+   * Creates a marker.
+   *
+   * @param name the marker name
+   */
   public LeafMarker(String name) {
     this.name = name;
   }
@@ -45,6 +52,12 @@ public class LeafMarker implements Marker {
     throw new UnsupportedOperationException();
   }
 
+  /**
+   * Required by {@link Marker}, where it is deprecated.
+   *
+   * @deprecated Use {@link #hasReferences()}.
+   */
+  @Deprecated
   @Override
   public boolean hasChildren() {
     return false;

@@ -164,6 +164,7 @@ public class KinesisStreamLogbackAppenderV2 extends KinesisStreamAppenderBaseV2<
     private final Random rand;
     private final int maxPartition;
 
+    /** Creates the partition key generator. */
     public RandomPartitionKey() {
       this.rand = new Random();
       this.maxPartition = 10000;

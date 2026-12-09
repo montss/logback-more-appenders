@@ -64,6 +64,10 @@ public abstract class KinesisStreamAppenderBaseV2<E> extends AwsAppenderV2<E> {
     }
   }
 
+  /**
+   * Creates the Kinesis client if needed and checks the stream exists. If it does not and {@code
+   * createStreamDestination} is set, creates it and waits in the background until it is active.
+   */
   protected void ensureKinesisStream() {
     if (this.kinesis == null) {
       KinesisClientBuilder builder = KinesisClient.builder().region(Region.of(config.getRegion()));
@@ -133,6 +137,12 @@ public abstract class KinesisStreamAppenderBaseV2<E> extends AwsAppenderV2<E> {
    * @param <E> the type of the logged events
    */
   public interface PartitionKey<E> {
+    /**
+     * Returns the partition key for the event.
+     *
+     * @param event the logged event
+     * @return the partition key
+     */
     String get(E event);
   }
 }

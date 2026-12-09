@@ -116,6 +116,12 @@ public class IntervalEmitter<E, R> {
    * @param <R> the type of the records sent
    */
   public interface EventMapper<E, R> {
+    /**
+     * Turns the event into a record.
+     *
+     * @param event the logged event
+     * @return the record to send
+     */
     R map(E event);
   }
 
@@ -125,7 +131,12 @@ public class IntervalEmitter<E, R> {
    * @param <R> the type of the records sent
    */
   public interface IntervalAppender<R> {
-    // Threadsafe
+    /**
+     * Sends the records. Must be thread-safe.
+     *
+     * @param events the records to send
+     * @return true if they were sent; false to keep them and try again with the next batch
+     */
     boolean append(List<R> events);
   }
 }
