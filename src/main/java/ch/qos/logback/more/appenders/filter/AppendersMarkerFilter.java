@@ -43,11 +43,20 @@ public class AppendersMarkerFilter extends AbstractMatcherFilter<ILoggingEvent> 
 
   private final List<String> markers = new ArrayList<>();
 
+  /**
+   * Creates the filter. Events with a configured marker pass on ({@code NEUTRAL}); the others are
+   * denied.
+   */
   public AppendersMarkerFilter() {
     setOnMatch(FilterReply.NEUTRAL);
     setOnMismatch(FilterReply.DENY);
   }
 
+  /**
+   * Adds a marker name to accept.
+   *
+   * @param markerStr the marker name
+   */
   public void addMarker(String markerStr) {
     markers.add(markerStr);
   }
@@ -67,14 +76,18 @@ public class AppendersMarkerFilter extends AbstractMatcherFilter<ILoggingEvent> 
     if (!isStarted()) {
       return FilterReply.NEUTRAL;
     }
-    Marker eventsMarker = event.getMarker();
-    if (eventsMarker == null) {
+    List<Marker> eventMarkers = event.getMarkerList();
+    if (eventMarkers == null) {
       return onMismatch;
     }
 
-    for (String markerStr : markers) {
-      if (eventsMarker.contains(markerStr)) {
-        return onMatch;
+    // An event can carry several markers (SLF4J 2). Any of them, or a marker they reference,
+    // matches.
+    for (Marker eventMarker : eventMarkers) {
+      for (String markerStr : markers) {
+        if (eventMarker.contains(markerStr)) {
+          return onMatch;
+        }
       }
     }
     return onMismatch;

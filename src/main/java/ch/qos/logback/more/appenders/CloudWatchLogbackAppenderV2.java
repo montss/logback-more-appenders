@@ -270,6 +270,12 @@ public class CloudWatchLogbackAppenderV2<E> extends AwsAppenderV2<E> {
 
   /** Chooses the log stream each batch of events is sent to. */
   public interface StreamName {
+    /**
+     * Returns the log stream for the next batch.
+     *
+     * @param events the batch about to be sent, empty before the first batch
+     * @return the log stream name
+     */
     String get(List<InputLogEvent> events);
   }
 
@@ -277,6 +283,11 @@ public class CloudWatchLogbackAppenderV2<E> extends AwsAppenderV2<E> {
   public static class StaticStreamName implements StreamName {
     private final String name;
 
+    /**
+     * Creates a stream name that never changes.
+     *
+     * @param name the log stream name
+     */
     public StaticStreamName(String name) {
       this.name = name;
     }
@@ -300,6 +311,11 @@ public class CloudWatchLogbackAppenderV2<E> extends AwsAppenderV2<E> {
       this.baseName = baseName;
     }
 
+    /**
+     * Sets how many events go to one log stream before a new one is started. Default 1000.
+     *
+     * @param limit the number of events per log stream
+     */
     public void setLimit(long limit) {
       this.limit = limit;
       this.count = limit + 1;

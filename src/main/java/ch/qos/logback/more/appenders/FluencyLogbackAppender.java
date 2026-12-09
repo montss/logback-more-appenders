@@ -58,8 +58,7 @@ public class FluencyLogbackAppender<E> extends FluentdAppenderBase<E> {
   @Override
   protected Map<String, Object> createData(E event) {
     Map<String, Object> data = super.createData(event);
-    if (captureMessageTemplate && event instanceof ILoggingEvent) {
-      ILoggingEvent loggingEvent = (ILoggingEvent) event;
+    if (captureMessageTemplate && event instanceof ILoggingEvent loggingEvent) {
       String template = loggingEvent.getMessage();
       if (template != null && !template.equals(loggingEvent.getFormattedMessage())) {
         data.put(messageTemplateFieldName(), template);
@@ -285,6 +284,12 @@ public class FluencyLogbackAppender<E> extends FluentdAppenderBase<E> {
     this.messageTemplateFieldName = messageTemplateFieldName;
   }
 
+  /**
+   * Creates the Fluency builder from the appender's settings. Override it to change settings this
+   * appender does not expose.
+   *
+   * @return the configured builder
+   */
   protected FluencyBuilderForFluentd configureFluency() {
     FluencyBuilderForFluentd builder = new FluencyBuilderForFluentd();
 
@@ -330,6 +335,12 @@ public class FluencyLogbackAppender<E> extends FluentdAppenderBase<E> {
     return builder;
   }
 
+  /**
+   * Returns the Fluentd servers to send to: {@code remoteHost} and {@code port} if set, then the
+   * {@code remoteServers}.
+   *
+   * @return the server addresses
+   */
   protected List<InetSocketAddress> configureServers() {
     List<InetSocketAddress> dest = new ArrayList<>();
     if (getRemoteHost() != null && getPort() > 0) {
@@ -348,6 +359,7 @@ public class FluencyLogbackAppender<E> extends FluentdAppenderBase<E> {
 
     private final List<RemoteServer> remoteServers;
 
+    /** Creates an empty list of servers. */
     public RemoteServers() {
       remoteServers = new ArrayList<>();
     }
@@ -356,6 +368,11 @@ public class FluencyLogbackAppender<E> extends FluentdAppenderBase<E> {
       return remoteServers;
     }
 
+    /**
+     * Adds a server.
+     *
+     * @param remoteServer the server
+     */
     public void addRemoteServer(RemoteServer remoteServer) {
       remoteServers.add(remoteServer);
     }

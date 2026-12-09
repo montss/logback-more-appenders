@@ -16,9 +16,8 @@ Each phase is one release. Phases are in the order they should ship, not the ord
 - **Release lines.**
   - `2.x` (and `1.x` before it): Java 8, Logback 1.2, SLF4J 1.7. Targets Spring Boot 2.7, 3.0 and 3.1. `2.0.0`
     only removed the deprecated appenders; the runtime baseline is the same as `1.x`.
-  - `3.x`: Java 17+, Logback 1.4/1.5, SLF4J 2. Targets Spring Boot 3.x / 4.x. Java 11 is skipped: Spring Boot 3
-    needs Java 17 anyway.
-    The groundwork is on the `logback-1.4` branch.
+  - `3.x`: Java 17+, Logback 1.4, SLF4J 2. Targets Spring Boot 3.0, 3.1 and 3.2. Java 11 is skipped: Spring Boot 3
+    needs Java 17 anyway. Logback 1.5 (Spring Boot 3.3 and later) comes after.
 - **Semantic versioning.** Deprecations are minor bumps. Removals and runtime baseline changes are major bumps.
 - **Tests before refactors.** The coverage gate (added in Phase 2, raised in Phase 3) comes before the large dependency jumps and removals so they
   have a safety net.
@@ -151,8 +150,6 @@ agreed style. The tests come before the AWS SDK v1 upgrade so they can show the 
          hand when needed; Checkstyle catches anything that slips through.
    - [x] License headers: `license-maven-plugin` 4.6 (the last that runs on Java 8; 5.x needs Java 11) checks them
          in `validate`. All files use one `/*` header layout; each keeps its own copyright line.
-   - [ ] Reformat the `logback-1.4` branch the same way before it is merged in Phase 6 (`3.0.0`). Otherwise, the merge conflicts
-         on every line.
 2. **CloudWatch and Kinesis tests**
    - [x] Tests for `CloudWatchLogbackAppender`, `KinesisStreamLogbackAppender` and their SDK v2 counterparts. They use
          in-memory fakes of the SDK clients, so they need no Docker or AWS account and run in the normal
@@ -236,18 +233,35 @@ as `2.0.0`. The runtime baseline (Java 8, Logback 1.2) does not change.
 - [x] Release notes `.github/release-notes/v2.0.0.md` and version `2.0.0`.
 - [x] Tag `v2.0.0` on `main` and check the release on Maven Central and GitHub. Released 2026-12-07.
 
-## Phase 6: `3.0.0`, breaking: modern baseline
+## Phase 6: `3.0.0`, breaking: Java 17 and Logback 1.4
 
-- [ ] Merge the `logback-1.4` branch work: Java 17+, Logback 1.4 (and verify 1.5), SLF4J 2. The branch targets Java 11
-      today; raise it to 17. Java 11 is skipped.
-- [x] ~~Remove the AWS SDK v1 appenders and the deprecated `fluent-logger` appenders.~~ Done in Phase 5 (`2.0.0`).
-- [ ] Compatibility matrix: `3.x` → Spring Boot 3.x / 4.x; `2.x` → Spring Boot 2.7, 3.0 and 3.1.
+- [x] Java 8 → 17 (`maven.compiler.release` 17). Java 11 is skipped.
+- [x] Logback 1.2.13 → 1.4.14, the last 1.4 release; it brings SLF4J 2.0.7. The appender code compiles unchanged.
+- [x] Tests: Logback 1.3+ gives a bare `new LoggerContext()` no MDC adapter, so the tests build their contexts with
+      `TestLoggerContexts`, which shares SLF4J's adapter as a real app's context does. The test `ILoggingEvent` stub
+      implements the methods Logback 1.4 added.
+- [x] Several markers per event (SLF4J 2): `AppendersMarkerFilter` and the Fluentd appenders read
+      `getMarkerList()` instead of the deprecated `getMarker()`, which returned only the first marker. The filter
+      matches on any marker; the record's `marker` field joins plain markers with `", "`, and every `MapMarker` adds
+      its map. One marker gives the same record as before.
+- [x] Sample config: `<root level="DEBUG">` instead of the deprecated `<level value>`, and `JSON_ENCODING` is now used;
+      Logback 1.4 warns about both and `SampleConfigurationsTest` fails on any warning.
+- [x] Build plugins that needed a newer Java: Checkstyle 9.3 → 12.3.1 (the last that runs on Java 17; 13.x needs
+      Java 21), `license-maven-plugin` 4.6 → 5.1.2, `maven-enforcer-plugin` 3.6.3 → 3.7.0, `jacoco-maven-plugin`
+      0.8.15 → 0.8.16. Checkstyle 12's `google_checks.xml` asks for Javadoc on more public methods; added it (22 places).
+- [x] CI and release workflows on Java 17. Compatibility matrix: Spring Boot 3.0.13, 3.1.12 and 3.2.12, the versions
+      that use Logback 1.4. The Spring Boot 2.7 example left `main`; the README links to it at `v2.0.0`.
+- [x] The compatibility check runs against Fluentd 1.20 (`fluent/fluentd:v1.20-debian`, 1.20.1 today), was 1.19.
 - [ ] Decide how long the `2.x` line gets maintenance (security and dependency bumps only), and document it.
+- [ ] Release notes `.github/release-notes/v3.0.0.md` and version `3.0.0`.
+- [ ] Tag `v3.0.0` on `main` and check the release on Maven Central and GitHub.
 
 ## Later / ideas
 
 - Convert these phases into GitHub milestones and issues once the roadmap settles.
 - Dependabot or Renovate for dependencies and GitHub Actions.
-- AWS SDK v2 2.21.46 → a newer 2.x (2.16.104 → 2.21.46 was done in Phase 5, `2.0.0`). Check it still supports Java 8 first.
+- AWS SDK v2 2.21.46 → a newer 2.x (2.16.104 → 2.21.46 was done in Phase 5, `2.0.0`).
+- Logback 1.5, for Spring Boot 3.3 and later (and 4.x).
+- google-java-format: 1.7 was the last for Java 8; a newer release runs on Java 17 now.
 - Maven Wrapper (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`) so CI and local builds use the same pinned Maven
   version. Today CI uses whatever Maven the `ubuntu-latest` runner image ships (3.10.0 as of 2026-10-26).

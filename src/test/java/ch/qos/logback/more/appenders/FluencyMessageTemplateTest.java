@@ -38,7 +38,7 @@ public class FluencyMessageTemplateTest {
   /** Creates an appender that is configured but never started, so nothing is sent. */
   @Before
   public void setUp() {
-    context = new LoggerContext();
+    context = TestLoggerContexts.create();
     appender = new FluencyLogbackAppender<>();
     appender.setContext(context);
   }

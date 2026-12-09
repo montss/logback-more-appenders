@@ -18,8 +18,8 @@ package ch.qos.logback.more.appenders.encoder;
 
 import static org.junit.Assert.assertEquals;
 
-import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
+import ch.qos.logback.more.appenders.TestLoggerContexts;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -43,7 +43,7 @@ public class FastJsonEncoderTest {
     FastJsonEncoder encoder = new FastJsonEncoder();
     encoder.setCompressSpace(true);
     encoder.setPattern("{\"message\": \"%msg\", \"decoy\": false}");
-    encoder.setContext(new LoggerContext());
+    encoder.setContext(TestLoggerContexts.create());
     encoder.start();
     return encoder;
   }

@@ -32,6 +32,13 @@ public abstract class ReplacePatternLayoutEncoderBase
 
   /** Writes the output of one converter into the buffer. */
   public interface Writer {
+    /**
+     * Writes the converter's output for the event into the buffer.
+     *
+     * @param converter the converter
+     * @param event the logged event
+     * @param buf the buffer to write to
+     */
     void write(Converter<ILoggingEvent> converter, ILoggingEvent event, StringBuilder buf);
   }
 
@@ -47,8 +54,18 @@ public abstract class ReplacePatternLayoutEncoderBase
     }
   }
 
+  /**
+   * Returns the replacements applied to each converter's output.
+   *
+   * @return the replacements
+   */
   protected abstract ReplacePattern getReplacePattern();
 
+  /**
+   * Returns the writer that puts each converter's output into the buffer.
+   *
+   * @return the writer
+   */
   protected abstract Writer getWriter();
 
   private char[][] from;

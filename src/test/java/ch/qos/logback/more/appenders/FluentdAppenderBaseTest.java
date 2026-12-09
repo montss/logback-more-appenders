@@ -26,11 +26,13 @@ import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.LoggerContextVO;
 import ch.qos.logback.more.appenders.marker.MapMarker;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 import org.slf4j.Marker;
+import org.slf4j.event.KeyValuePair;
 
 /** Tests how {@link FluentdAppenderBase} turns events into records. */
 public class FluentdAppenderBaseTest {
@@ -147,14 +149,30 @@ public class FluentdAppenderBaseTest {
       return mdcPropertyMap;
     }
 
-    @Override
-    public Marker getMarker() {
-      return marker;
-    }
-
+    @Deprecated
     @Override
     public Map<String, String> getMdc() {
       return mdc;
+    }
+
+    @Override
+    public List<KeyValuePair> getKeyValuePairs() {
+      return null;
+    }
+
+    @Override
+    public List<Marker> getMarkerList() {
+      return marker == null ? null : Collections.singletonList(marker);
+    }
+
+    @Override
+    public int getNanoseconds() {
+      return 0;
+    }
+
+    @Override
+    public long getSequenceNumber() {
+      return 0;
     }
 
     @Override

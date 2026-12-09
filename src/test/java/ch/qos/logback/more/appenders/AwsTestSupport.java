@@ -35,7 +35,7 @@ final class AwsTestSupport {
   static final long NEVER = 3_600_000L;
 
   static LoggerContext newContext() {
-    return new LoggerContext();
+    return TestLoggerContexts.create();
   }
 
   /** An encoder that writes only the message, so tests can compare what was sent. */
@@ -86,10 +86,6 @@ final class AwsTestSupport {
   }
 
   static String repeat(char c, int count) {
-    StringBuilder sb = new StringBuilder(count);
-    for (int i = 0; i < count; i++) {
-      sb.append(c);
-    }
-    return sb.toString();
+    return String.valueOf(c).repeat(Math.max(0, count));
   }
 }

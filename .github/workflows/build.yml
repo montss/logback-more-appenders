@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: corretto
-          java-version: '8'
+          java-version: '17'
           cache: maven
 
       - name: Build and test
@@ -61,17 +61,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { spring-boot: 2.7.18, java: '8', compile: '1.8', example: spring-boot-2.7 }
-          - { spring-boot: 2.7.18, java: '17', compile: '17', example: spring-boot-2.7 }
           - { spring-boot: 3.0.13, java: '17', compile: '17', example: spring-boot-3.x }
           - { spring-boot: 3.1.12, java: '17', compile: '17', example: spring-boot-3.x }
+          - { spring-boot: 3.2.12, java: '17', compile: '17', example: spring-boot-3.x }
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-java@v5
         with:
           distribution: corretto
-          java-version: '8'
+          java-version: '17'
           cache: maven
 
       - name: Install the library from this commit
@@ -89,7 +88,7 @@ jobs:
       - name: Start Fluentd
         run: |
           docker run -d --name compat-fluentd -p 24224:24224 \
-            -v "$PWD/compat/fluentd:/fluentd/etc" fluent/fluentd:v1.19-debian
+            -v "$PWD/compat/fluentd:/fluentd/etc" fluent/fluentd:v1.20-debian
           timeout 60 bash -c 'until docker logs compat-fluentd 2>&1 | grep -q "worker is now running"; do sleep 1; done'
 
       - name: Build the compat app

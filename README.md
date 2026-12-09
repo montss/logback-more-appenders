@@ -14,6 +14,8 @@ published as `io.github.montss:logback-more-appenders`.
   `KinesisStreamLogbackAppender`) and the fluent-logger appender (`DataFluentAppender`). Before upgrading, switch to
   `CloudWatchLogbackAppenderV2`, `KinesisStreamLogbackAppenderV2` and `FluencyLogbackAppender`. Nothing else changed:
   2.x still runs on Java 8 and Logback 1.2.
+- **3.0.0** moves to Java 17, Logback 1.4 and SLF4J 2, for Spring Boot 3.0, 3.1 and 3.2. Configuration files and
+  appender options are unchanged. Stay on 2.x for Java 8 or Spring Boot 2.7.
 - Planned changes are in the [roadmap](ROADMAP.md).
 
 Bug reports, feature requests and pull requests are welcome through
@@ -43,16 +45,20 @@ Bug reports, feature requests and pull requests are welcome through
 
 | logback-more-appenders | Spring Boot | Java | Example |
 |---|---|---|---|
-| 1.x, 2.x | 2.7 | 8, 17 | [spring-boot-2.7/logback-spring.xml](examples/spring-boot-2.7/logback-spring.xml) |
-| 1.x, 2.x | 3.0, 3.1 | 17 | [spring-boot-3.x/logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml) |
-| 3.x (planned) | 3.x and later | 17 and later | |
+| 3.x | 3.0, 3.1 and 3.2 | 17 and later | [spring-boot-3.x/logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml) |
+| 1.x, 2.x | 2.7 | 8, 17 | [spring-boot-2.7/logback-spring.xml](https://github.com/montss/logback-more-appenders/blob/v2.0.0/examples/spring-boot-2.7/logback-spring.xml) (at v2.0.0) |
+| 1.x, 2.x | 3.0 and 3.1 | 17 | [spring-boot-3.x/logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml) |
+
+3.x is built against Logback 1.4, the version Spring Boot 3.0 to 3.2 use. Spring Boot 3.3 and later use Logback 1.5,
+which 3.x is not checked against yet.
 
 Logback and SLF4J versions come from Spring Boot's dependency management, not from this library.
-Every row is checked in CI on each change: a minimal Spring Boot app runs with the example config and must deliver
-its logs to Fluentd through `FluencyLogbackAppender` without any Logback warning or error.
+Every 3.x row is checked in CI on each change (the 1.x and 2.x rows were checked when they were released): a
+minimal Spring Boot app runs with the example config and must deliver its logs to Fluentd through
+`FluencyLogbackAppender` without any Logback warning or error.
 
-Jackson, which Fluency uses, should come from Spring Boot too. fluency asks for a newer Jackson than Spring Boot 2.7 and
-3.0 manage, and CI checks that it runs on Spring Boot's version. Maven does this by default. In Gradle, use the
+Jackson, which Fluency uses, should come from Spring Boot too. fluency asks for a newer Jackson than Spring Boot 3.0
+manages, and CI checks that it runs on Spring Boot's version. Maven does this by default. In Gradle, use the
 `io.spring.dependency-management` plugin (or `enforcedPlatform(...)`): a plain `platform(...)` lets Gradle pick the
 highest requested Jackson, which then differs from the rest of your Spring Boot app.
 
@@ -151,7 +157,7 @@ You can find the sample configuration files here:
 - [Stdout/err - logback-appenders-std.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback-appenders-std.xml)
 
 - [logback.xml](https://github.com/montss/logback-more-appenders/blob/main/src/test/resources/logback.xml)
-- [Spring Boot 2.7 - logback-spring.xml](examples/spring-boot-2.7/logback-spring.xml)
+- [Spring Boot 2.7 - logback-spring.xml](https://github.com/montss/logback-more-appenders/blob/v2.0.0/examples/spring-boot-2.7/logback-spring.xml) (2.x and earlier)
 - [Spring Boot 3.x - logback-spring.xml](examples/spring-boot-3.x/logback-spring.xml)
 
 ### 

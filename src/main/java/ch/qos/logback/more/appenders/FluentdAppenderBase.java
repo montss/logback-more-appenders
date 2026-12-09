@@ -55,31 +55,45 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
   private String messageFieldKeyName = DATA_MESSAGE;
   private List<String> ignoredFields;
 
+  /**
+   * Turns the event into the record that is sent, with the additional fields added and the ignored
+   * fields left out.
+   *
+   * @param event the logged event
+   * @return the record's fields
+   */
   protected Map<String, Object> createData(E event) {
     Map<String, Object> data = new HashMap<>();
-    if (event instanceof ILoggingEvent) {
-      ILoggingEvent loggingEvent = (ILoggingEvent) event;
+    if (event instanceof ILoggingEvent loggingEvent) {
       data.put(
-          messageFieldKeyName,
-          encoder != null ? encoder.encode(event) : loggingEvent.getFormattedMessage());
+              messageFieldKeyName,
+              encoder != null ? encoder.encode(event) : loggingEvent.getFormattedMessage());
       data.put(DATA_LOGGER, loggingEvent.getLoggerName());
       data.put(DATA_THREAD, loggingEvent.getThreadName());
       data.put(DATA_LEVEL, loggingEvent.getLevel().levelStr);
 
-      Marker marker = loggingEvent.getMarker();
-      if (marker != null) {
-        if (marker instanceof MapMarker) {
-          extractMapMarker((MapMarker) marker, data);
-        } else {
-          data.put(markerName(), marker.toString());
-          if (marker.hasReferences()) {
-            for (Iterator<Marker> iter = marker.iterator(); iter.hasNext(); ) {
-              Marker nestedMarker = iter.next();
-              if (nestedMarker instanceof MapMarker) {
-                extractMapMarker((MapMarker) nestedMarker, data);
+      List<Marker> markers = loggingEvent.getMarkerList();
+      if (markers != null) {
+        // An event can carry several markers (SLF4J 2). Every map marker adds its map; the other
+        // markers go in the marker field, joined with ", " when there are several.
+        List<String> markerNames = new ArrayList<>();
+        for (Marker marker : markers) {
+          if (marker instanceof MapMarker) {
+            extractMapMarker((MapMarker) marker, data);
+          } else {
+            markerNames.add(marker.toString());
+            if (marker.hasReferences()) {
+              for (Iterator<Marker> iter = marker.iterator(); iter.hasNext(); ) {
+                Marker nestedMarker = iter.next();
+                if (nestedMarker instanceof MapMarker) {
+                  extractMapMarker((MapMarker) nestedMarker, data);
+                }
               }
             }
           }
+        }
+        if (!markerNames.isEmpty()) {
+          data.put(markerName(), String.join(", ", markerNames));
         }
       }
 
@@ -105,6 +119,13 @@ public abstract class FluentdAppenderBase<E> extends AppenderBase<E> {
     return data;
   }
 
+  /**
+   * Adds the map of a map marker to the record: its entries as fields when {@code flattenMapMarker}
+   * is set, otherwise the whole map as one field named after the marker.
+   *
+   * @param mapMarker the map marker
+   * @param data the record's fields
+   */
   protected void extractMapMarker(MapMarker mapMarker, Map<String, Object> data) {
     if (flattenMapMarker) {
       data.putAll(mapMarker.getMap());
