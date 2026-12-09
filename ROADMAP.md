@@ -253,7 +253,7 @@ as `2.0.0`. The runtime baseline (Java 8, Logback 1.2) does not change.
       that use Logback 1.4. The Spring Boot 2.7 example left `main`; the README links to it at `v2.0.0`.
 - [x] The compatibility check runs against Fluentd 1.20 (`fluent/fluentd:v1.20-debian`, 1.20.1 today), was 1.19.
 - [ ] Decide how long the `2.x` line gets maintenance (security and dependency bumps only), and document it.
-- [ ] Release notes `.github/release-notes/v3.0.0.md` and version `3.0.0`.
+- [x] Release notes `.github/release-notes/v3.0.0.md` and version `3.0.0`.
 - [ ] Tag `v3.0.0` on `main` and check the release on Maven Central and GitHub.
 
 ## Later / ideas

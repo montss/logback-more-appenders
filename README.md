@@ -92,7 +92,7 @@ Configure your pom.xml:
       <dependency>
         <groupId>io.github.montss</groupId>
         <artifactId>logback-more-appenders</artifactId>
-        <version>2.0.0</version>
+        <version>3.0.0</version>
       </dependency>
 
       <!-- [Optional] If you use The CloudWatch V2 appender, You need to add the dependency(cloudwatchlogs). -->
@@ -132,7 +132,7 @@ Configure your build.gradle:
 ```groovy
 dependencies {
     implementation "ch.qos.logback:logback-classic:${logbackVersion}"
-    implementation 'io.github.montss:logback-more-appenders:2.0.0'
+    implementation 'io.github.montss:logback-more-appenders:3.0.0'
 
     // [Optional] If you use the CloudWatch V2 appender, you need to add the dependency (cloudwatchlogs).
     implementation "software.amazon.awssdk:cloudwatchlogs:${awsV2Version}"
